@@ -78,6 +78,13 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
   <div id="bar" class="row" hidden><div class="brand"><img src="logo.svg" alt=""><h1>Push+1</h1></div><span class="soft" id="title" style="text-align:right;overflow-wrap:anywhere"></span></div>
   <p id="note" role="status" hidden></p>
 
+  <section id="take" class="card" hidden>
+    <div><h2>Schon in Safari angemeldet?</h2><p class="soft" style="margin-top:6px">Dann übernimm dein Profil, damit du nicht doppelt in der Gruppe stehst. Tippe in Safari bei Push+1 ganz unten auf „Persönlichen Link kopieren“ und komm hierher zurück.</p></div>
+    <button class="main" id="take-go">Profil übernehmen</button>
+    <div class="row" id="take-f" hidden><input type="text" id="take-in" aria-label="Persönlicher Link" placeholder="Link hier einfügen" inputmode="url" autocapitalize="off" autocomplete="off"><button class="plain" id="take-ok" style="flex:none">Öffnen</button></div>
+    <button class="ghost" id="take-new">Ich bin neu hier</button>
+  </section>
+
   <form id="join" class="card" hidden>
     <div><h2 id="j-head"></h2><p id="j-who" class="soft" style="margin-top:6px"></p></div>
     <label class="pick"><span class="av" id="j-av">+</span><span>Dein Bild wählen</span><input type="file" id="j-file" accept="image/*"></label>
@@ -87,7 +94,6 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
     <p class="soft">Du kannst sie über den Tag verteilen. Ein verpasster Tag kostet einen von 3 Jokern, beim vierten bist du raus.</p>
     <button class="main" id="j-go"></button>
     <button type="button" class="ghost" id="have">Ich habe schon ein Profil</button>
-    <div id="have-f" class="field" hidden><label for="have-in">Dein persönlicher Link</label><div class="row"><input type="text" id="have-in" inputmode="url" autocapitalize="off" autocomplete="off"><button type="button" class="plain" id="have-go">Öffnen</button></div></div>
     <p class="soft" style="font-size:14px">Name, Bild und Ergebnisse sehen alle, die den Gruppenlink haben.</p>
   </form>
 
@@ -140,7 +146,7 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
     <div class="row"><span>Heute korrigieren</span><div class="row"><button class="plain sq" id="d-minus" aria-label="Eine weniger">−</button><button class="plain sq" id="d-plus" aria-label="Eine mehr">+</button></div></div>
     <label class="row"><span>Ton beim Zählen</span><select id="o-sound"><option value="on">An</option><option value="off">Aus</option></select></label>
     <label class="pick"><span class="av" id="p-av"></span><span>Bild ändern</span><input type="file" id="p-file" accept="image/*"></label>
-    <div class="links"><button class="ghost" id="pin">Zum Home-Bildschirm</button><button class="ghost" id="leave">Gruppe verlassen</button></div>
+    <div class="links"><button class="ghost" id="pin">Zum Home-Bildschirm</button><button class="ghost" id="copy-me">Persönlichen Link kopieren</button><button class="ghost" id="swap">Anderes Profil übernehmen</button><button class="ghost" id="leave">Gruppe verlassen</button></div>
     <p id="p-msg" class="soft" hidden></p>
   </section>
 </main>
@@ -222,6 +228,7 @@ function rank() {
     return { ...p, r, ok, out, n, left: Math.max(0, 3 - p.missed.length), sum: Object.keys({ ...p.days, [k]: 0 }).reduce((a, d) => a + reps(d), 0) };
   }).sort((a, b) => a.out - b.out || b.ok - a.ok || b.r - a.r || b.left - a.left || b.n - a.n || b.sum - a.sum);
 }
+let taking = false, fresh = false;   // Übernahme offen, oder bewusst neu anfangen
 const START = 25, num = n => (+n).toLocaleString("de-DE");   // Startziel, für alle gleich
 const ring = (el, r, g) => { const p = Math.min(1, r / g || 0) * 100, v = el.querySelector(".v"); v.style.strokeDasharray = p + " 200"; v.style.visibility = p ? "" : "hidden"; el.classList.toggle("ok", p >= 100); };
 const ringSvg = (r, g) => { const p = Math.min(1, r / g || 0) * 100; return `<svg class="ring ${p >= 100 ? "ok" : ""}" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" stroke-width="3.5"/>${p ? `<circle class="v" cx="27" cy="27" r="25" stroke-width="3.5" pathLength="100" style="stroke-dasharray:${p} 200"/>` : ""}</svg>`; };
@@ -229,7 +236,8 @@ const long = k => new Date(ms(k)).toLocaleDateString("de-DE", { day: "numeric", 
 function render() {
   const has = !!(token && S);
   for (const i of ["bar", "today", "league", "all", "remind", "kasse", "more"]) $(i).hidden = !has;
-  $("intro").hidden = has; $("join").hidden = has || !!token || (invite && !info);
+  $("intro").hidden = has; $("take").hidden = !taking && (has || !!token || !app || fresh); $("join").hidden = has || !!token || (invite && !info) || !$("take").hidden;
+  $("take-new").textContent = has ? "Abbrechen" : "Ich bin neu hier";
   if (!has) {
     $("j-new").hidden = !!info;
     $("j-head").textContent = info ? `Mach mit bei „${info.name}“` : "Neue Gruppe starten";
@@ -281,7 +289,7 @@ $("join").addEventListener("submit", async e => {
   try {
     const pname = $("j-name").value.trim(); if (!pname) throw Object.assign(new Error("Gib deinen Namen ein."), { server: true });
     const r = info ? await rpc("join", { gcode: invite, pname, pavatar: photo }) : await rpc("create_group", { gname: $("j-group").value.trim() || "Unsere Runde", start_goal: START, pname, pavatar: photo });
-    token = r.token; mem.set("token", token); history.replaceState(null, "", location.pathname); note(""); await sync(); pushInit(); scrollTo(0, 0);
+    token = r.token; mem.set("token", token); history.replaceState(null, "", location.pathname); note(ios && !app ? "Du bist dabei. Leg Push+1 jetzt auf den Home-Bildschirm: ganz unten auf „Zum Home-Bildschirm“ tippen." : ""); await sync(); if (ios && !app) $("note").hidden = false; pushInit(); scrollTo(0, 0);
   } catch (x) { note(x.server ? x.message : "Keine Verbindung. Versuch es gleich noch einmal."); }
   b.disabled = false;
 });
@@ -294,26 +302,55 @@ const pmsg = t => { $("p-msg").textContent = t; $("p-msg").hidden = !t; };
 async function pin(say) {
   history.replaceState(null, "", "?p=" + token);
   try { await navigator.clipboard.writeText(location.href); } catch {}
-  say("Tippe jetzt in Safari auf Teilen und dann auf „Zum Home-Bildschirm“. Öffne Push+1 danach über das neue Symbol. Falls es dort nach einem Profil fragt, tippe auf „Ich habe schon ein Profil“ und füge deinen persönlichen Link ein, er ist schon kopiert. Gib ihn nicht weiter, er ist dein Zugang.");
+  say("Tippe jetzt in Safari auf Teilen und dann auf „Zum Home-Bildschirm“. Öffne Push+1 danach über das neue Symbol. Fragt es dort nach deinem Profil, tippe auf „Profil übernehmen“, dein persönlicher Link ist schon kopiert. Gib ihn nicht weiter, er ist dein Zugang.");
 }
 on("pin", () => pin(pmsg));
-on("have", () => { $("have-f").hidden = !$("have-f").hidden; });
-on("have-go", async () => {
-  const t = ($("have-in").value.match(/[?&]p=([0-9a-f]{64})/) || $("have-in").value.match(/^\s*([0-9a-f]{64})\s*$/) || [])[1];
-  if (!t) return note("Das ist kein persönlicher Link. Er enthält „?p=“.");
-  token = t; mem.set("token", t); note(""); await sync(); pushInit(); scrollTo(0, 0);
+/* Profil von einem anderen Gerät oder aus Safari übernehmen */
+on("copy-me", async () => {
+  const u = `${location.origin}${location.pathname}?p=${token}`;
+  try { await navigator.clipboard.writeText(u); pmsg("Kopiert. Öffne jetzt Push+1 auf dem Home-Bildschirm und tippe dort auf „Profil übernehmen“ oder „Anderes Profil übernehmen“. Gib den Link nicht weiter, er ist dein Zugang."); } catch { pmsg(u); }
 });
+const openTake = () => { taking = true; $("take-f").hidden = true; $("take-in").value = ""; note(""); render(); $("take").scrollIntoView({ block: "center" }); };
+on("have", openTake); on("swap", openTake);
+on("take-new", () => { taking = false; fresh = true; note(""); render(); });
+on("take-go", async () => {
+  let t = ""; try { t = await navigator.clipboard.readText(); } catch {}
+  if (/[0-9a-f]{64}/.test(t)) return take(t);
+  $("take-f").hidden = false; note("In der Zwischenablage ist kein persönlicher Link. Kopiere ihn in Safari oder füge ihn unten ein.");
+});
+on("take-ok", () => take($("take-in").value));
+async function take(text) {
+  const t = (text.match(/[?&]p=([0-9a-f]{64})(?![0-9a-f])/) || text.match(/^\s*([0-9a-f]{64})\s*$/) || [])[1];
+  if (!t) return note("Das ist kein persönlicher Link. Er enthält „?p=“.");
+  if (t === token) { taking = false; render(); return note("Dieses Profil ist hier schon aktiv."); }
+  try {
+    const next = await rpc("state", { token: t });
+    if (!next) return note("Zu diesem Link gibt es kein Profil mehr.");
+    if (token) {                                // das bisherige Profil auflösen, Heutiges mitnehmen
+      await flush(); if (open_) throw new Error;
+      const old = await rpc("state", { token });
+      if (old) {
+        const a = old.players.find(p => p.id === old.me), b = next.players.find(p => p.id === next.me), d = old.today;
+        if (old.code !== next.code || Object.keys(a.days).some(k => k !== d && a.days[k] > 0)) return note("Auf dem jetzigen Profil sind schon ältere Ergebnisse. Damit nichts verloren geht, habe ich nichts geändert.");
+        if (a.days[d]) await rpc("save", { token: t, on_day: d, reps: (b.days[d] || 0) + a.days[d] });
+        await rpc("leave", { token });
+      }
+    }
+    token = t; mem.set("token", t); S = next; taking = false; prefs = false; history.replaceState(null, "", location.pathname);
+    await sync(); note("Profil übernommen."); pushInit(); scrollTo(0, 0);
+  } catch (e) { note(e.server ? e.message : "Keine Verbindung. Versuch es gleich noch einmal."); }
+}
 
 /* ---------- Benachrichtigungen ---------- */
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const nmsg = t => { $("push-msg").textContent = t; $("push-msg").hidden = !t; };
 const bytes = b => Uint8Array.from(atob(b.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-let reg = null, vapid = null, sub = null, prefs = false;
+let tried = false, reg = null, vapid = null, sub = null, prefs = false;
 function pushView() {
   const live = !!sub && Notification.permission === "granted", denied = can && Notification.permission === "denied", home = ios && !app;
-  $("push-pin").hidden = !home; $("push-set").hidden = !live || home; $("push-on").hidden = home || !can || live || denied;
-  $("push-info").textContent = home ? "Auf dem iPhone gehen Benachrichtigungen nur, wenn Push+1 auf dem Home-Bildschirm liegt." : !can ? "Dieser Browser unterstützt keine Benachrichtigungen." : denied ? "Benachrichtigungen sind gesperrt. Erlaube sie in den Einstellungen unter Mitteilungen für Push+1." : live ? "Eingeschaltet auf diesem Gerät." : "Lass dich erinnern und erfahre, wenn andere fertig sind.";
+  $("push-pin").hidden = !home; $("push-set").hidden = !live || home; $("push-on").hidden = home || !can || live || denied || (tried && !vapid);
+  $("push-info").textContent = home ? "Auf dem iPhone gehen Benachrichtigungen nur, wenn Push+1 auf dem Home-Bildschirm liegt." : !can ? "Dieser Browser unterstützt keine Benachrichtigungen." : denied ? "Benachrichtigungen sind gesperrt. Erlaube sie in den Einstellungen unter Mitteilungen für Push+1." : tried && !vapid ? "Die Benachrichtigungen werden noch eingerichtet. Schau später wieder vorbei." : live ? "Eingeschaltet auf diesem Gerät." : "Lass dich erinnern und erfahre, wenn andere fertig sind.";
 }
 const sendSub = () => { const j = sub.toJSON(); return rpc("push_on", { token, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }); };
 async function loadPrefs() {
@@ -330,7 +367,7 @@ async function pushInit() {
     sub = await reg.pushManager.getSubscription();
     if (sub && token) { await sendSub(); await loadPrefs(); }
   } catch (e) { console.warn("Push:", e); }
-  pushView();
+  tried = true; pushView();
 }
 on("push-pin", () => pin(nmsg));
 on("push-on", async () => {
