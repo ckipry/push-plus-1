@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Push+1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Push+1">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#67676c,#a1a1a6);--fill:light-dark(#ececf0,#2c2c2e);--blue:#0071e3;--link:light-dark(#0066cc,#4aa8ff);--ring:light-dark(#0071e3,#2f95ff);--green:light-dark(#1f9d45,#32d15d);--mint:light-dark(#e3f6e8,#12361d);--mintink:light-dark(#14702f,#5fe084)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+main{min-height:100%;max-width:540px;margin:auto;display:flex;flex-direction:column;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,p{margin:0}h1{font-size:22px;letter-spacing:-.03em;font-weight:700}h2{font-size:22px;letter-spacing:-.025em;font-weight:700;line-height:1.2}
+.soft{color:var(--soft);font-size:15px}
+.n,.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+button,select,input,.btn{font:inherit;letter-spacing:inherit;color:inherit;border:0;min-height:44px;border-radius:12px}
+button,select,.btn{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-visible,.pick:focus-within{outline:3px solid #2f95ff88;outline-offset:2px}
+.main{background:var(--blue);color:#fff;font-weight:600;font-size:18px;min-height:54px;width:100%;border-radius:999px;transition:transform .15s}.main:active{transform:scale(.97)}.main:disabled{opacity:.6}
+.ghost{background:none;color:var(--link);padding:0 6px}
+.btn,.plain{background:var(--fill);font-weight:600;padding:0 16px;border-radius:999px;font-size:16px}
+.btn{display:grid;place-content:center;text-decoration:none;text-align:center;color:var(--link)}
+.sq{width:44px;padding:0;font-size:22px;line-height:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card{background:var(--card);border-radius:24px;padding:20px;display:grid;gap:16px}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px;height:34px;border-radius:9px}
+.ring{transform:rotate(-90deg);display:block;width:100%;overflow:visible}.ring circle{fill:none;stroke:var(--fill)}.ring .v{stroke:var(--ring);stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)}.ring.ok .v{stroke:var(--green)}
+.dial{position:relative;width:min(66vw,250px);margin:6px auto 0}.dial>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#reps{font-size:82px;line-height:.95}#goal{color:var(--soft)}
+#rest{text-align:center;font-size:20px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.stats b{display:block;font-size:26px;line-height:1.15}.stats span{color:var(--soft);font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+#board{display:grid}#board li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--fill)}#board li:first-child{border:0}
+#board .pic{position:relative;width:54px;height:54px;flex:none}#board .pic .ring{position:absolute;inset:0}#board .pic .av{position:absolute;inset:6px;width:42px;height:42px;font-size:18px}
+#board .who{flex:1;overflow-wrap:anywhere;line-height:1.25}#board small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+#board .st{flex:none;text-align:right;font-size:16px}.yes{background:var(--mint);color:var(--mintink);font-weight:600;border-radius:999px;padding:6px 12px;font-size:15px;display:inline-block}
+#board .out{color:var(--soft)}#board .out .av{filter:grayscale(1);opacity:.6}
+.you{color:var(--soft);font-weight:400}
+.jk{display:inline-flex;gap:3px;margin-right:6px}.jk i{width:7px;height:7px;border-radius:50%;background:var(--fill);align-self:center}.jk i.f{background:var(--ring)}
+#sum{font-size:52px;line-height:1}
+#totals{display:grid;gap:12px}#totals li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}#totals div{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fill)}#totals i{display:block;height:100%;min-width:8px;border-radius:4px;background:var(--ring)}#totals .out{color:var(--soft)}#totals .out i{background:var(--soft)}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:light-dark(#dfe6ee,#3a3a3c);color:var(--ink);font-weight:600}
+.pick{display:flex;align-items:center;gap:14px;cursor:pointer;border-radius:16px;color:var(--link)}.pick .av{width:64px;height:64px;font-size:26px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=text]{width:100%;min-height:50px;padding:0 14px;background:var(--fill)}
+.field{display:grid;gap:6px;font-weight:600;font-size:15px}.field input{font-weight:400;font-size:17px}
+label.row select{background:var(--fill);padding:0 12px;font-size:16px}
+.sw{appearance:none;-webkit-appearance:none;width:51px;min-height:31px;height:31px;flex:none;margin:0;border-radius:16px;background:light-dark(#d9d9de,#48484a);position:relative;cursor:pointer;transition:background .2s}.sw::after{content:"";position:absolute;inset:2px auto 2px 2px;width:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .2s}.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+#push-set{display:grid;gap:14px}label.row{min-height:44px}input[type=time]{background:var(--fill);padding:0 12px;font-size:16px;flex:none}
+#pot-f button{flex:none}.links{display:flex;flex-wrap:wrap;gap:0 14px;margin-left:-6px}#leave{color:light-dark(#c9252d,#ff6961)}
+#msg,#note{background:light-dark(#fff3d6,#3a2f10);border-radius:16px;padding:14px 16px;font-size:16px}
+.hero{display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 0 8px}.hero img{width:104px;height:104px;border-radius:25px;box-shadow:0 14px 34px #0071e340}.hero h1{font-size:44px;line-height:1.05}.hero p{font-size:20px;color:var(--soft)}
+#how{display:grid;gap:8px;text-align:center}#how svg{width:min(100%,280px);margin:auto}
+#live{position:fixed;inset:0;background:#000;color:#fff;--fill:#242426;--ring:#2f95ff;--green:#32d15d;overflow:hidden;user-select:none;-webkit-user-select:none}
+#live main{height:100%;justify-content:space-between}
+#live .dial{width:min(82vw,46vh,400px);margin:0 auto}#l-num{font-size:min(36vw,20vh,180px);line-height:1}#l-num.pop{animation:pop .3s}
+@keyframes pop{40%{transform:scale(1.13)}}
+#l-goal{color:#a1a1a6;font-size:18px;text-align:center}
+#hint{font-size:22px;line-height:1.25;font-weight:600;text-align:center;min-height:2.5em}
+#cam{width:72px;height:96px;object-fit:cover;border-radius:16px;background:#1c1c1e;transform:scaleX(-1)}
+#depth{height:8px;border-radius:4px;background:#242426;overflow:hidden}#depth b{display:block;height:100%;width:0;border-radius:4px;background:#fff}
+#live .row>button{background:#242426;border-radius:999px;min-height:54px}#live .sq{width:54px}#live .row>.end{background:#fff;color:#000;flex:1;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div id="intro" class="hero" hidden><img src="logo.svg" alt=""><h1>Push+1</h1><p>Jeden Tag ein Liegestütz mehr.</p></div>
+  <div id="bar" class="row" hidden><div class="brand"><img src="logo.svg" alt=""><h1>Push+1</h1></div><span class="soft" id="title" style="text-align:right;overflow-wrap:anywhere"></span></div>
+  <p id="note" role="status" hidden></p>
+
+  <form id="join" class="card" hidden>
+    <div><h2 id="j-head"></h2><p id="j-who" class="soft" style="margin-top:6px"></p></div>
+    <label class="pick"><span class="av" id="j-av">+</span><span>Dein Bild wählen</span><input type="file" id="j-file" accept="image/*"></label>
+    <label class="field">Dein Name<input type="text" id="j-name" maxlength="20" required autocomplete="given-name"></label>
+    <label class="field" id="j-new">Name der Gruppe<input type="text" id="j-group" maxlength="40"></label>
+    <p id="j-end"></p>
+    <p class="soft">Du kannst sie über den Tag verteilen. Ein verpasster Tag kostet einen von 3 Jokern, beim vierten bist du raus.</p>
+    <button class="main" id="j-go"></button>
+    <button type="button" class="ghost" id="have">Ich habe schon ein Profil</button>
+    <div id="have-f" class="field" hidden><label for="have-in">Dein persönlicher Link</label><div class="row"><input type="text" id="have-in" inputmode="url" autocapitalize="off" autocomplete="off"><button type="button" class="plain" id="have-go">Öffnen</button></div></div>
+    <p class="soft" style="font-size:14px">Name, Bild und Ergebnisse sehen alle, die den Gruppenlink haben.</p>
+  </form>
+
+  <section id="today" class="card" hidden>
+    <div class="dial"><svg class="ring" id="r-day" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke-width="13"/><circle class="v" cx="60" cy="60" r="52" stroke-width="13" pathLength="100"/></svg><div><span class="num" id="reps">0</span><span id="goal"></span></div></div>
+    <p id="rest"></p>
+    <div id="how" hidden>
+      <svg viewBox="30 30 340 150" role="img" aria-label="Person im Liegestütz, das iPhone liegt auf dem Boden unter dem Gesicht"><path d="M30 177H370" stroke="var(--fill)" stroke-width="3"/><path d="M74 172 48 92 102 92Z" fill="var(--ring)" opacity=".22"/><g fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M126 88 232 112" stroke-width="34"/><path d="M232 112 292 138 348 166" stroke-width="22"/><path d="M126 90 132 132 124 168" stroke-width="15"/></g><ellipse cx="80" cy="72" rx="23" ry="26" transform="rotate(-62 80 72)" fill="var(--ink)"/><rect x="54" y="168" width="40" height="7" rx="3" fill="var(--ring)"/></svg>
+      <p class="soft">Leg das iPhone unter dein Gesicht. Die Kamera zählt mit.</p>
+    </div>
+    <p id="msg" role="status" hidden></p>
+    <div style="display:grid;gap:4px;justify-items:center"><button class="main" id="start">Mit Kamera starten</button><button class="ghost" id="tap">Per Antippen zählen</button><span id="load" class="soft"></span></div>
+    <div class="stats"><div><b class="n" id="s-streak"></b><span>Tage in Folge</span></div><div><b class="n" id="s-joker"></b><span>Joker übrig</span></div><div><b class="n" id="s-goal"></b><span>morgen</span></div></div>
+  </section>
+
+  <section id="league" class="card" hidden>
+    <div class="row"><div><h2>Heute</h2><span class="soft" id="l-sum"></span></div><button class="plain" id="invite">Einladen</button></div>
+    <ol id="board"></ol>
+  </section>
+
+  <section id="all" class="card" hidden>
+    <div><h2>Zusammen geschafft</h2><p style="margin-top:10px"><span class="n" id="sum"></span></p><span class="soft" id="since"></span></div>
+    <ol id="totals"></ol>
+  </section>
+
+  <section id="kasse" class="card" hidden>
+    <div><h2>Gruppenkasse</h2><p class="soft" style="margin-top:6px">10 € im Monat, solange du dabei bist. Wer ausscheidet, zahlt nicht weiter. Der bisherige Einsatz bleibt im Topf.</p></div>
+    <a id="pot" class="btn" target="_blank" rel="noopener noreferrer" hidden></a>
+    <form id="pot-f" class="field" hidden><label for="pot-in">Link zum Pool, nur du kannst ihn ändern</label><div class="row"><input type="text" id="pot-in" inputmode="url" autocapitalize="off" placeholder="https://"><button class="plain">Sichern</button></div></form>
+  </section>
+
+  <section id="remind" class="card" hidden>
+    <div><h2>Benachrichtigungen</h2><p class="soft" id="push-info" style="margin-top:6px"></p></div>
+    <button class="btn" id="push-on" hidden>Einschalten</button>
+    <button class="btn" id="push-pin" hidden>Auf den Home-Bildschirm legen</button>
+    <div id="push-set" hidden>
+      <label class="row"><span>Tagesziel schicken</span><input class="sw" type="checkbox" id="n-morning"></label>
+      <label class="row" id="n-time-row"><span>Uhrzeit</span><input type="time" id="n-time" value="08:00" required></label>
+      <label class="row"><span>Zwischendurch erinnern</span><select id="n-every"><option value="0">Aus</option><option value="1">Jede Stunde</option><option value="2">Alle 2 Stunden</option><option value="3">Alle 3 Stunden</option><option value="4">Alle 4 Stunden</option></select></label>
+      <label class="row"><span>4 Stunden vor Tagesende, 20 Uhr</span><input class="sw" type="checkbox" id="n-h4"></label>
+      <label class="row"><span>2 Stunden vor Tagesende, 22 Uhr</span><input class="sw" type="checkbox" id="n-h2"></label>
+      <label class="row"><span>Wenn andere fertig sind</span><input class="sw" type="checkbox" id="n-friends"></label>
+      <p class="soft">Erinnerungen hören auf, sobald du dein Tagessoll geschafft hast.</p>
+      <div class="links"><button class="ghost" id="push-test">Testnachricht schicken</button><button class="ghost" id="push-off">Ausschalten</button></div>
+    </div>
+    <p id="push-msg" class="soft" role="status" hidden></p>
+  </section>
+
+  <section id="more" class="card" hidden>
+    <div class="row"><span>Heute korrigieren</span><div class="row"><button class="plain sq" id="d-minus" aria-label="Eine weniger">−</button><button class="plain sq" id="d-plus" aria-label="Eine mehr">+</button></div></div>
+    <label class="row"><span>Ton beim Zählen</span><select id="o-sound"><option value="on">An</option><option value="off">Aus</option></select></label>
+    <label class="pick"><span class="av" id="p-av"></span><span>Bild ändern</span><input type="file" id="p-file" accept="image/*"></label>
+    <div class="links"><button class="ghost" id="pin">Zum Home-Bildschirm</button><button class="ghost" id="leave">Gruppe verlassen</button></div>
+    <p id="p-msg" class="soft" hidden></p>
+  </section>
+</main>
+
+<div id="live" hidden>
+  <main>
+    <div class="row" style="justify-content:flex-end;min-height:96px"><video id="cam" playsinline muted></video></div>
+    <div class="dial"><svg class="ring" id="r-live" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" stroke-width="8"/><circle class="v" cx="60" cy="60" r="54" stroke-width="8" pathLength="100"/></svg><div><div class="num" id="l-num" aria-live="polite">0</div><p id="l-goal"></p></div></div>
+    <p id="hint"></p>
+    <div style="display:grid;gap:18px"><div id="depth"><b></b></div>
+    <div class="row"><button class="sq" id="l-minus" aria-label="Eine abziehen">−</button><button class="end" id="l-end">Fertig</button><button class="sq" id="l-plus" aria-label="Eine dazu">+</button></div></div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="counter.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), on = (i, f) => $(i).addEventListener("click", f);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const ms = k => Date.parse(k + "T00:00Z"), between = (a, b) => Math.round((ms(b) - ms(a)) / 864e5);
+const shift = (k, n) => new Date(ms(k) + n * 864e5).toISOString().slice(0, 10);
+const berlin = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }); // gleicher Tageswechsel für alle
+const key = berlin;
+const mem = { get(k) { try { return JSON.parse(localStorage.getItem("liga-" + k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem("liga-" + k) : localStorage.setItem("liga-" + k, JSON.stringify(v)); } catch {} } };
+const query = new URLSearchParams(location.search), app = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let token = query.get("p") || mem.get("token"), invite = query.get("g");
+if (query.get("p")) { mem.set("token", token); if (!app) history.replaceState(null, "", location.pathname); } // Schlüssel nicht in der Adresszeile lassen
+
+let S = token && mem.get("state"), pics = mem.get("pics") || {}, open_ = mem.get("open"), soundOn = mem.get("sound") !== "off", info = null, photo = "", busy = false;
+
+async function rpc(fn, args) {
+  const r = await window.fetch(`${LIGA.url}/rest/v1/rpc/lp_${fn}`, { method: "POST", headers: { "Content-Type": "application/json", apikey: LIGA.key }, body: JSON.stringify(args) });
+  const t = await r.text(), v = t ? JSON.parse(t) : null;
+  if (!r.ok) throw Object.assign(new Error(v?.message || "Fehler"), { server: r.status < 500 });
+  return v;
+}
+
+/* ---------- Spielstand ---------- */
+const me = () => S.players.find(p => p.id === S.me);
+const goalOn = k => S.start + between(S.from, k);
+const mine = k => open_?.day === k ? open_.reps : me().days[k] || 0;
+function setReps(n) { open_ = { day: key(), reps: Math.max(0, n) }; mem.set("open", open_); }
+async function flush() {                       // noch nicht übertragene Zählung senden
+  if (!open_ || busy) return;
+  busy = true; const o = open_;
+  try { await rpc("save", { token, on_day: o.day, reps: o.reps }); if (S) { me().days[o.day] = o.reps; mem.set("state", S); } if (open_ === o) { open_ = null; mem.set("open", null); } note(""); }
+  catch (e) { if (e.server) { open_ = null; mem.set("open", null); note(e.message); } else note("Keine Verbindung. Deine Zählung wird gesendet, sobald du online bist."); }
+  busy = false;
+  if (open_ && open_ !== o) return flush();
+  render();
+}
+const note = t => { $("note").textContent = t; $("note").hidden = !t; };
+async function sync() {
+  if (!token) return render();
+  await flush();
+  try {
+    const s = await rpc("state", { token });
+    if (!s) { forget(); note("Dein Profil gibt es nicht mehr."); return; }
+    S = s; mem.set("state", S);
+    if (S.players.some(p => pics[p.id]?.v !== p.av)) {
+      const a = await rpc("avatars", { token });
+      pics = Object.fromEntries(S.players.map(p => [p.id, { v: p.av, src: a[p.id] }])); mem.set("pics", pics);
+    }
+  } catch { if (!S) note("Keine Verbindung. Lade die Seite gleich noch einmal."); }
+  render();
+}
+function forget() { token = S = open_ = null; for (const k of ["token", "state", "open", "pics"]) mem.set(k, null); history.replaceState(null, "", location.pathname); render(); }
+
+/* ---------- Anzeige ---------- */
+const pic = (id, name) => { const s = pics[id]?.src; return s && s.startsWith("data:image/jpeg") ? `<img class="av" alt="" src="${esc(s)}">` : `<span class="av">${esc([...name][0].toUpperCase())}</span>`; };
+function rank() {
+  const k = key(), last = k > S.end ? S.end : k, g = goalOn(last);
+  return S.players.map(p => {
+    const reps = d => p.id === S.me ? mine(d) : p.days[d] || 0;
+    const r = reps(last), ok = r >= g, out = p.missed.length > 3;
+    let n = 0, d = ok ? last : shift(last, -1);
+    while (d >= S.from && d >= p.joined && reps(d) >= goalOn(d)) { n++; d = shift(d, -1); }
+    return { ...p, r, ok, out, n, left: Math.max(0, 3 - p.missed.length), sum: Object.keys({ ...p.days, [k]: 0 }).reduce((a, d) => a + reps(d), 0) };
+  }).sort((a, b) => a.out - b.out || b.ok - a.ok || b.r - a.r || b.left - a.left || b.n - a.n || b.sum - a.sum);
+}
+const START = 25, num = n => (+n).toLocaleString("de-DE");   // Startziel, für alle gleich
+const ring = (el, r, g) => { const p = Math.min(1, r / g || 0) * 100, v = el.querySelector(".v"); v.style.strokeDasharray = p + " 200"; v.style.visibility = p ? "" : "hidden"; el.classList.toggle("ok", p >= 100); };
+const ringSvg = (r, g) => { const p = Math.min(1, r / g || 0) * 100; return `<svg class="ring ${p >= 100 ? "ok" : ""}" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" stroke-width="3.5"/>${p ? `<circle class="v" cx="27" cy="27" r="25" stroke-width="3.5" pathLength="100" style="stroke-dasharray:${p} 200"/>` : ""}</svg>`; };
+const long = k => new Date(ms(k)).toLocaleDateString("de-DE", { day: "numeric", month: "long", timeZone: "UTC" });
+function render() {
+  const has = !!(token && S);
+  for (const i of ["bar", "today", "league", "all", "remind", "kasse", "more"]) $(i).hidden = !has;
+  $("intro").hidden = has; $("join").hidden = has || !!token || (invite && !info);
+  if (!has) {
+    $("j-new").hidden = !!info;
+    $("j-head").textContent = info ? `Mach mit bei „${info.name}“` : "Neue Gruppe starten";
+    $("j-who").textContent = info ? (info.players.length ? "Dabei: " + info.players.join(", ") : "") : "Danach lädst du deine Freunde per Link ein.";
+    $("j-go").textContent = info ? "Mitmachen" : "Gruppe starten";
+    const t = berlin(), n = info ? info.goal : START;
+    $("j-end").textContent = `Heute sind es ${n}, morgen ${n + 1}, am 31. Dezember ${n + between(t, t.slice(0, 4) + "-12-31")}.`;
+    return;
+  }
+  const k = key(), g = goalOn(k), list = rank(), m = list.find(p => p.id === S.me), over = k > S.end, play = !over && !m.out;
+  const shown = over ? goalOn(S.end) : g;
+  $("title").textContent = S.name;
+  $("reps").textContent = m.r; ring($("r-day"), m.r, shown);
+  $("goal").textContent = "von " + shown;
+  $("rest").textContent = over ? (m.out ? "Das Spiel ist vorbei" : "Durchgehalten") : m.out ? "Du bist raus und schaust zu" : m.ok ? "Tagessoll geschafft" : `Noch ${g - m.r} bis zum Tagessoll`;
+  $("s-streak").textContent = m.n; $("s-joker").textContent = m.out ? 0 : m.left; $("s-goal").textContent = k >= S.end ? "–" : g + 1;
+  $("how").hidden = !play || m.sum > 0;
+  $("start").parentElement.hidden = !play;
+  $("start").textContent = m.r ? "Weiter mit Kamera" : "Mit Kamera starten";
+  $("d-minus").closest(".row").parentElement.hidden = !play;
+  const alive = list.filter(p => !p.out), done = alive.filter(p => p.ok).length;
+  $("l-sum").textContent = over ? `${alive.length} von ${list.length} haben durchgehalten` : `${done} von ${alive.length} haben ihr Tagessoll`;
+  $("invite").hidden = over;
+  const you = p => p.id === S.me ? ' <span class="you">(du)</span>' : "";
+  $("board").innerHTML = list.map(p => `<li class="${p.out ? "out" : ""}"><div class="pic">${ringSvg(p.out ? 0 : p.r, shown)}${pic(p.id, p.name)}</div><div class="who"><b>${esc(p.name)}</b>${you(p)}<small>${p.out ? `seit ${long(p.missed[3])}` : `<span class="jk" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= p.left ? "f" : ""}"></i>`).join("")}</span>${p.left} Joker`}</small></div><span class="st">${p.out ? "Raus" : p.ok ? `<span class="yes">${over ? "Dabei" : `${num(p.r)} geschafft`}</span>` : `<b class="n">${num(p.r)}</b> von ${shown}`}</span></li>`).join("");
+  const all = [...list].sort((a, b) => b.sum - a.sum), top = Math.max(1, all[0].sum);
+  $("sum").textContent = num(all.reduce((a, p) => a + p.sum, 0));
+  $("since").textContent = `Liegestütze seit dem ${long(S.from)}`;
+  $("totals").innerHTML = all.map(p => `<li class="${p.out ? "out" : ""}"><span>${esc(p.name)}${you(p)}</span><b class="n">${num(p.sum)}</b><div>${p.sum ? `<i style="width:${p.sum / top * 100}%"></i>` : ""}</div></li>`).join("");
+  let host = ""; try { const u = new URL(S.pot); if (u.protocol === "https:") host = u.hostname; } catch {}
+  $("pot").hidden = !host; if (host) { $("pot").href = S.pot; $("pot").textContent = "Einzahlen auf " + host; }
+  $("pot-f").hidden = !S.boss; if (document.activeElement !== $("pot-in")) $("pot-in").value = S.pot;
+  $("p-av").outerHTML = pic(S.me, m.name).replace('class="av"', 'class="av" id="p-av"');
+  $("o-sound").value = soundOn ? "on" : "off";
+}
+
+/* ---------- Profil und Gruppe ---------- */
+async function shrink(file) {                  // quadratisch, 192 px, damit Bilder klein bleiben
+  const u = URL.createObjectURL(file), i = new Image(); i.src = u;
+  try { await i.decode(); } finally { URL.revokeObjectURL(u); }
+  const c = document.createElement("canvas"), s = Math.min(i.naturalWidth, i.naturalHeight); c.width = c.height = 192;
+  c.getContext("2d").drawImage(i, (i.naturalWidth - s) / 2, (i.naturalHeight - s) / 2, s, s, 0, 0, 192, 192);
+  return c.toDataURL("image/jpeg", .8);
+}
+$("j-file").addEventListener("change", async e => { try { photo = await shrink(e.target.files[0]); $("j-av").outerHTML = `<img class="av" id="j-av" alt="Dein Bild" src="${photo}">`; note(""); } catch { note("Dieses Bild ließ sich nicht lesen. Wähle ein anderes."); } });
+$("p-file").addEventListener("change", async e => { try { await rpc("profile", { token, pname: me().name, pavatar: await shrink(e.target.files[0]) }); await sync(); } catch { note("Das Bild ließ sich nicht ändern."); } });
+$("join").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("j-go"); b.disabled = true;
+  try {
+    const pname = $("j-name").value.trim(); if (!pname) throw Object.assign(new Error("Gib deinen Namen ein."), { server: true });
+    const r = info ? await rpc("join", { gcode: invite, pname, pavatar: photo }) : await rpc("create_group", { gname: $("j-group").value.trim() || "Unsere Runde", start_goal: START, pname, pavatar: photo });
+    token = r.token; mem.set("token", token); history.replaceState(null, "", location.pathname); note(""); await sync(); pushInit(); scrollTo(0, 0);
+  } catch (x) { note(x.server ? x.message : "Keine Verbindung. Versuch es gleich noch einmal."); }
+  b.disabled = false;
+});
+on("invite", async () => {
+  const url = `${location.origin}${location.pathname}?g=${S.code}`;
+  try { if (navigator.share) await navigator.share({ title: S.name, text: `Mach mit bei „${S.name}“ auf Push+1: jeden Tag ein Liegestütz mehr.`, url }); else { await navigator.clipboard.writeText(url); note("Einladungslink kopiert."); } }
+  catch (e) { if (e.name !== "AbortError") note(url); }
+});
+const pmsg = t => { $("p-msg").textContent = t; $("p-msg").hidden = !t; };
+async function pin(say) {
+  history.replaceState(null, "", "?p=" + token);
+  try { await navigator.clipboard.writeText(location.href); } catch {}
+  say("Tippe jetzt in Safari auf Teilen und dann auf „Zum Home-Bildschirm“. Öffne Push+1 danach über das neue Symbol. Falls es dort nach einem Profil fragt, tippe auf „Ich habe schon ein Profil“ und füge deinen persönlichen Link ein, er ist schon kopiert. Gib ihn nicht weiter, er ist dein Zugang.");
+}
+on("pin", () => pin(pmsg));
+on("have", () => { $("have-f").hidden = !$("have-f").hidden; });
+on("have-go", async () => {
+  const t = ($("have-in").value.match(/[?&]p=([0-9a-f]{64})/) || $("have-in").value.match(/^\s*([0-9a-f]{64})\s*$/) || [])[1];
+  if (!t) return note("Das ist kein persönlicher Link. Er enthält „?p=“.");
+  token = t; mem.set("token", t); note(""); await sync(); pushInit(); scrollTo(0, 0);
+});
+
+/* ---------- Benachrichtigungen ---------- */
+const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const nmsg = t => { $("push-msg").textContent = t; $("push-msg").hidden = !t; };
+const bytes = b => Uint8Array.from(atob(b.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+let reg = null, vapid = null, sub = null, prefs = false;
+function pushView() {
+  const live = !!sub && Notification.permission === "granted", denied = can && Notification.permission === "denied", home = ios && !app;
+  $("push-pin").hidden = !home; $("push-set").hidden = !live || home; $("push-on").hidden = home || !can || live || denied;
+  $("push-info").textContent = home ? "Auf dem iPhone gehen Benachrichtigungen nur, wenn Push+1 auf dem Home-Bildschirm liegt." : !can ? "Dieser Browser unterstützt keine Benachrichtigungen." : denied ? "Benachrichtigungen sind gesperrt. Erlaube sie in den Einstellungen unter Mitteilungen für Push+1." : live ? "Eingeschaltet auf diesem Gerät." : "Lass dich erinnern und erfahre, wenn andere fertig sind.";
+}
+const sendSub = () => { const j = sub.toJSON(); return rpc("push_on", { token, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }); };
+async function loadPrefs() {
+  const n = await rpc("notify", { token }); if (!n) return;
+  $("n-morning").checked = n.morning != null; $("n-time-row").hidden = n.morning == null;
+  if (n.morning != null) $("n-time").value = `${String(n.morning / 60 | 0).padStart(2, "0")}:${String(n.morning % 60).padStart(2, "0")}`;
+  $("n-every").value = n.every; $("n-h4").checked = n.h4; $("n-h2").checked = n.h2; $("n-friends").checked = n.friends; prefs = true;
+}
+async function pushInit() {
+  pushView();
+  if (!can || (ios && !app)) return;
+  try {
+    reg = await navigator.serviceWorker.register("sw.js"); vapid = await rpc("vapid", {});
+    sub = await reg.pushManager.getSubscription();
+    if (sub && token) { await sendSub(); await loadPrefs(); }
+  } catch (e) { console.warn("Push:", e); }
+  pushView();
+}
+on("push-pin", () => pin(nmsg));
+on("push-on", async () => {
+  nmsg("");
+  if (!reg || !vapid) { nmsg("Einen Moment, die Einrichtung lädt noch. Tippe gleich noch einmal."); return pushInit(); }
+  try {
+    if (await Notification.requestPermission() !== "granted") return pushView();
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(vapid) });
+    await sendSub(); await loadPrefs();
+  } catch (e) { sub = null; nmsg(e.server ? e.message : "Das Einschalten hat nicht geklappt. Versuch es noch einmal."); }
+  pushView();
+});
+on("push-off", async () => { try { await rpc("push_off", { token, endpoint: sub.endpoint }); await sub.unsubscribe(); sub = null; nmsg(""); } catch { nmsg("Keine Verbindung."); } pushView(); });
+on("push-test", async () => { try { await rpc("push_test", { token }); nmsg("Unterwegs. Sie kommt in wenigen Sekunden."); } catch (e) { nmsg(e.server ? e.message : "Keine Verbindung."); } });
+for (const i of ["n-morning", "n-time", "n-every", "n-h4", "n-h2", "n-friends"]) $(i).addEventListener("change", async () => {
+  if (!prefs || !$("n-time").value) return;
+  const [h, m] = $("n-time").value.split(":"), on = $("n-morning").checked; $("n-time-row").hidden = !on;
+  const a = { token, morning: on ? h * 60 + +m : null, every: +$("n-every").value, h4: $("n-h4").checked, h2: $("n-h2").checked, friends: $("n-friends").checked };
+  try { await rpc("notify_set", a); nmsg("Gespeichert."); } catch { nmsg("Nicht gespeichert, keine Verbindung."); }
+});
+let sure = 0;
+on("leave", async () => {
+  if (Date.now() - sure > 6000) { sure = Date.now(); return pmsg("Das löscht dein Profil und alle deine Ergebnisse. Tippe zum Bestätigen noch einmal auf „Gruppe verlassen“."); }
+  try { await rpc("leave", { token }); sub?.unsubscribe().catch(() => {}); sub = null; prefs = false; pmsg(""); forget(); note("Du hast die Gruppe verlassen."); } catch { pmsg("Keine Verbindung."); }
+});
+$("pot-f").addEventListener("submit", async e => {
+  e.preventDefault(); let u = $("pot-in").value.trim(); if (u && !/^\w+:/.test(u)) u = "https://" + u;
+  $("pot-in").blur();
+  try { await rpc("pot", { token, url: u }); note(""); await sync(); } catch (x) { note(x.server ? "Dieser Link passt nicht. Er muss mit https:// beginnen." : "Keine Verbindung."); }
+});
+on("d-minus", () => { setReps(mine(key()) - 1); render(); flush(); });
+on("d-plus", () => { setReps(mine(key()) + 1); render(); flush(); });
+$("o-sound").addEventListener("change", e => { soundOn = e.target.value === "on"; mem.set("sound", e.target.value); });
+
+/* ---------- Gesichtserkennung, läuft komplett auf dem Gerät ---------- */
+let detector = null;
+const wasm = "vision_wasm_internal.wasm", plainFetch = window.fetch.bind(window);
+window.fetch = async (u, o) => {          // zeigt den Ladefortschritt der großen Datei
+  const r = await plainFetch(u, o);
+  if (!String(u.url || u).includes(wasm) || !r.body || !r.ok) return r;
+  let n = 0;
+  return new Response(r.body.pipeThrough(new TransformStream({ transform(c, x) { n += c.length; $("load").textContent = `Erkennung lädt, ${(n / 1e6).toFixed(1)} MB`; x.enqueue(c); } })), { status: 200, headers: r.headers });
+};
+const loading = (async () => {
+  $("load").textContent = "Erkennung lädt";
+  const at = f => new URL(f, document.baseURI).href;
+  const { FaceDetector } = await import(at("vision_bundle.mjs"));
+  const model = new Uint8Array(await (await plainFetch(at("face.tflite"))).arrayBuffer());
+  detector = await FaceDetector.createFromOptions(
+    { wasmLoaderPath: at("vision_wasm_internal.js"), wasmBinaryPath: at(wasm) },
+    { baseOptions: { modelAssetBuffer: model, delegate: "CPU" }, runningMode: "VIDEO", minDetectionConfidence: 0.5 });
+  $("load").textContent = "Kamera-Erkennung bereit";
+})().catch(e => { console.error("Erkennung:", e); $("load").textContent = "Erkennung nicht geladen"; });
+
+/* ---------- Training ---------- */
+let run = null, audio = null, lock = null;
+function beep(f, at = 0, len = .09) {
+  if (!audio || !soundOn) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.frequency.value = f; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const say = t => { $("msg").textContent = t; $("msg").hidden = !t; };
+const hint = t => { if ($("hint").textContent !== t) $("hint").textContent = t; };
+function show() {
+  const r = mine(run.k), g = goalOn(run.k);
+  $("l-num").textContent = r;
+  $("l-goal").textContent = r >= g ? "Tagessoll geschafft" : `von ${g}, noch ${g - r}`;
+  ring($("r-live"), r, g);
+}
+function add(n) {
+  const r = mine(run.k), g = goalOn(run.k);
+  setReps(r + n); show();
+  if (n > 0) { const e = $("l-num"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); beep(880); if (r < g && r + n >= g) [660, 880, 1320].forEach((f, i) => beep(f, .15 + i * .14, .3)); }
+}
+function open(mode, stream) {
+  run = { k: key(), mode, stream, c: new RepCounter(), last: 0 };
+  $("home").hidden = true; $("live").hidden = false;
+  $("cam").hidden = $("depth").hidden = mode === "tap";
+  hint(mode === "tap" ? "Leg das iPhone unter dich und tippe unten mit Nase oder Kinn auf den Bildschirm." : "Leg das iPhone unter dein Gesicht und halte kurz still, Arme gestreckt.");
+  show();
+  navigator.wakeLock?.request("screen").then(l => run ? lock = l : l.release()).catch(() => {});
+}
+function close() {
+  if (!run) return;
+  run.stream?.getTracks().forEach(t => t.stop()); $("cam").srcObject = null;
+  lock?.release().catch(() => {}); lock = null;
+  flush();
+  run = null; $("live").hidden = true; $("home").hidden = false; render();
+}
+function sound() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} }
+
+on("tap", () => { sound(); say(""); open("tap"); });
+on("start", async () => {
+  sound(); say("");
+  const b = $("start"); b.disabled = true; b.textContent = "Kamera startet";
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    await loading;
+    if (!detector) throw Object.assign(new Error, { name: "NoDetector" });
+    const v = $("cam"); v.srcObject = stream; await v.play();
+    open("cam", stream); requestAnimationFrame(tick);
+    stream.getVideoTracks()[0].addEventListener("ended", close);
+  } catch (e) {
+    stream?.getTracks().forEach(t => t.stop());
+    say(e.name === "NoDetector" ? "Die Gesichtserkennung ließ sich nicht laden. Lade die Seite neu oder zähle per Antippen."
+      : e.name === "NotFoundError" ? "Hier wurde keine Kamera gefunden. Zähle per Antippen."
+      : "Kein Kamerazugriff. Erlaube die Kamera für diese Seite oder zähle per Antippen.");
+  }
+  b.disabled = false; render();
+});
+
+const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+function tick(t) {
+  if (!run || run.mode !== "cam") return;
+  requestAnimationFrame(tick);
+  const v = $("cam");
+  if (t - run.last < 45 || v.readyState < 2) return;
+  run.last = t;
+  const s = 320 / Math.max(v.videoWidth, v.videoHeight);
+  cv.width = v.videoWidth * s; cv.height = v.videoHeight * s;
+  cx.drawImage(v, 0, 0, cv.width, cv.height);
+  const f = detector.detectForVideo(cv, t).detections.map(d => d.boundingBox.width);
+  const w = f.length ? Math.max(...f) / Math.min(cv.width, cv.height) : null;
+  const c = run.c, ev = c.push(t, w);
+  if (ev === "ready") { beep(520, 0, .2); hint("Los geht's"); }
+  if (ev === "down") hint("Und hoch");
+  if (ev === "rep") { add(1); hint("Gezählt"); }
+  if (c.state === "calib") hint(w ? "Gesicht erkannt, kurz still halten" : "Leg das iPhone unter dein Gesicht und halte kurz still, Arme gestreckt.");
+  else if (c.state === "up" && w == null && t - c.seen > 2500) hint("Ich sehe dein Gesicht nicht");
+  $("depth").firstElementChild.style.width = c.depth * 100 + "%";
+}
+on("l-end", close);
+on("l-minus", () => add(-1)); on("l-plus", () => add(1));
+let tapAt = -1e9;
+$("live").addEventListener("pointerdown", e => {
+  if (run?.mode !== "tap" || e.target.closest("button") || e.timeStamp - tapAt < 400) return;
+  tapAt = e.timeStamp; add(1);
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) close(); else sync(); });
+
+
+setInterval(() => { if (!document.hidden && !run) sync(); }, 30000);
+addEventListener("online", sync);
+(async () => {
+  render();
+  if (!token && invite) {
+    try { info = await rpc("group_info", { gcode: invite }); if (!info) { invite = null; note("Diese Gruppe gibt es nicht. Prüfe den Link oder starte eine eigene."); } else if (info.over) note("Dieses Spiel ist schon zu Ende."); }
+    catch { note("Keine Verbindung. Lade die Seite gleich noch einmal."); }
+  }
+  await sync(); pushInit();
+})();
+}
+</script>
+</body>
+</html>
