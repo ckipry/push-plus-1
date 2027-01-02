@@ -19,7 +19,7 @@ create table public.lp_outbox (
 );
 create index lp_outbox_player on public.lp_outbox (player_id);
 alter table public.lp_players
-  add n_morning int default 480 check (n_morning between 0 and 1439),
+  add n_times int[] not null default '{480}' check (cardinality(n_times) <= 24 and 0 <= all (n_times) and 1439 >= all (n_times)),
   add n_every int not null default 0 check (n_every in (0, 1, 2, 3, 4)),
   add n_h4 boolean not null default true,
   add n_h2 boolean not null default true,
@@ -52,24 +52,27 @@ begin
   for r in
     with base as (
       select p.*, g.start_goal + (d - g.start_day) as goal, coalesce(x.reps, 0) as reps,
-        (select count(*) from public.lp_missed(p.id)) > 3 as is_out, coalesce(p.n_morning, 480) as first
+        (select count(*) from public.lp_missed(p.id)) > 3 as is_out, coalesce((select min(u) from unnest(p.n_times) u), 480) as first
       from public.lp_players p join public.lp_groups g on g.id = p.group_id
       left join public.lp_days x on x.player_id = p.id and x.day = d
       where d <= g.end_day and exists (select 1 from public.lp_push s where s.player_id = p.id)
     ), open as (
       select *, goal - reps as rest, (m - first) / 60 / greatest(n_every, 1) as k from base where not is_out and reps < goal
     )
-    select id, 'morning' as kind, format('Heute sind es %s Liegestütze', goal) as title,
-      case when reps = 0 then 'Je früher du anfängst, desto entspannter wird der Tag.' else format('%s hast du schon, %s fehlen noch.', reps, rest) end as body
-    from open where n_morning is not null and m between n_morning and n_morning + 14
+    -- eigene Zeiten: die erste nennt das Tagesziel, jede weitere den Rest
+    select id, 't' || u as kind,
+      case when u = first then format('Heute sind es %s Liegestütze', goal) else format('Noch %s Liegestütze', rest) end as title,
+      case when u <> first then 'Deine Erinnerung: Die stehen heute noch aus.' when reps = 0 then 'Je früher du anfängst, desto entspannter wird der Tag.' else format('%s hast du schon, %s fehlen noch.', reps, rest) end as body
+    from open, unnest(n_times) u where m between u and u + 14
     union all
-    select id, 'h4', format('Noch %s Liegestütze', rest), 'In 4 Stunden ist der Tag vorbei. Jetzt ist ein guter Moment.' from open where n_h4 and m between 1200 and 1214
+    select id, 'h4', format('Noch %s Liegestütze', rest), 'In 4 Stunden ist der Tag vorbei. Jetzt ist ein guter Moment.' from open where n_h4 and m between 1200 and 1214 and not exists (select 1 from unnest(n_times) u where u between 1186 and 1214)
     union all
-    select id, 'h2', format('Nur noch 2 Stunden, %s fehlen', rest), 'Gib Gas, sonst kostet dich der Tag einen Joker.' from open where n_h2 and m between 1320 and 1334
+    select id, 'h2', format('Nur noch 2 Stunden, %s fehlen', rest), 'Gib Gas, sonst kostet dich der Tag einen Joker.' from open where n_h2 and m between 1320 and 1334 and not exists (select 1 from unnest(n_times) u where u between 1306 and 1334)
     union all
     select id, 'p' || k, format('Noch %s Liegestütze übrig', rest), 'Langsam Gas geben, dann schaffst du es heute locker.'
     from open where n_every > 0 and m > first and k >= 1 and m - first - k * n_every * 60 < 15 and m < 1320
       and not (n_h4 and abs(first + k * n_every * 60 - 1200) < 30) and not (n_h2 and first + k * n_every * 60 > 1290)
+      and not exists (select 1 from unnest(n_times) u where abs(first + k * n_every * 60 - u) < 15)
     union all
     select b.id, 'f' || o.id, format('%s hat es heute geschafft', o.name),
       case when b.is_out then format('%s Liegestütze sind im Kasten.', y.reps) when b.reps >= b.goal then 'Du auch. Stark!' else format('Bei dir fehlen noch %s.', b.goal - b.reps) end
@@ -119,10 +122,10 @@ create function public.lp_gone(ep text) returns void language sql volatile set s
 -- Für die App
 create function public.lp_vapid() returns text language sql stable security definer set search_path = '' as $$ select value from public.lp_config where key = 'vapid_pub' $$;
 create function public.lp_notify(token text) returns json language sql stable security definer set search_path = '' as $$
-  select json_build_object('morning', n_morning, 'every', n_every, 'h4', n_h4, 'h2', n_h2, 'friends', n_friends) from public.lp_players where token_hash = public.lp_hash(token)
+  select json_build_object('times', n_times, 'every', n_every, 'h4', n_h4, 'h2', n_h2, 'friends', n_friends) from public.lp_players where token_hash = public.lp_hash(token)
 $$;
-create function public.lp_notify_set(token text, morning int, every int, h4 boolean, h2 boolean, friends boolean) returns void language sql volatile security definer set search_path = '' as $$
-  update public.lp_players set n_morning = morning, n_every = every, n_h4 = h4, n_h2 = h2, n_friends = friends where token_hash = public.lp_hash(token)
+create function public.lp_notify_set(token text, times int[], every int, h4 boolean, h2 boolean, friends boolean) returns void language sql volatile security definer set search_path = '' as $$
+  update public.lp_players set n_times = coalesce((select array_agg(distinct t order by t) from unnest(times) t), '{}'), n_every = every, n_h4 = h4, n_h2 = h2, n_friends = friends where token_hash = public.lp_hash(token)
 $$;
 create function public.lp_push_on(token text, endpoint text, p256dh text, auth text) returns void language plpgsql volatile security definer set search_path = '' as $$
 declare pid bigint := (select id from public.lp_players where token_hash = public.lp_hash(token));
@@ -152,7 +155,12 @@ do $$ declare f record; begin
     if f.d then execute format('grant execute on function %s to anon', f.s); end if;
   end loop;
 end $$;
+
+-- Schlüssel einmalig erzeugen lassen, danach jede Minute prüfen
 create extension if not exists pg_net with schema extensions;
 create extension if not exists pg_cron;
 insert into public.lp_config values ('url', 'https://kbexuxibsgoukfuynvaf.supabase.co/functions/v1/push');
+grant execute on function public.lp_claim(text), public.lp_vapid_init(text, text), public.lp_gone(text) to service_role;
+select net.http_post(url := (select value from public.lp_config where key = 'url'), body := '{}'::jsonb,
+  headers := jsonb_build_object('Content-Type', 'application/json', 'x-lp-hook', (select value from public.lp_config where key = 'hook')));
 select cron.schedule('lp-push', '* * * * *', 'select public.lp_cron()');
