@@ -56,7 +56,10 @@ input[type=text]{width:100%;min-height:50px;padding:0 14px;background:var(--fill
 label.row select{background:var(--fill);padding:0 12px;font-size:16px}
 .sw{appearance:none;-webkit-appearance:none;width:51px;min-height:31px;height:31px;flex:none;margin:0;border-radius:16px;background:light-dark(#d9d9de,#48484a);position:relative;cursor:pointer;transition:background .2s}.sw::after{content:"";position:absolute;inset:2px auto 2px 2px;width:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .2s}.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
 #push-set{display:grid;gap:14px}label.row{min-height:44px}input[type=time]{background:var(--fill);padding:0 12px;font-size:16px;flex:none}
-#pot-f button{flex:none}.links{display:flex;flex-wrap:wrap;gap:0 14px;margin-left:-6px}#leave{color:light-dark(#c9252d,#ff6961)}
+#pot-f button{flex:none}.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--fill);border-radius:14px;padding:3px}.seg label{position:relative;display:grid;place-content:center;text-align:center;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;cursor:pointer;padding:4px 6px;line-height:1.2}.seg input{position:absolute;inset:0;opacity:0;margin:0;min-height:0}.seg label:has(:checked){background:light-dark(#fff,#5a5a5e);box-shadow:0 1px 4px #0002}.seg label:focus-within{outline:3px solid #2f95ff88}
+#times{display:flex;flex-wrap:wrap;gap:8px}#times span{display:flex;align-items:center;background:var(--fill);border-radius:12px}#times input{background:none}#times button{background:none;width:40px;font-size:20px;color:var(--soft);padding:0}
+#pose{height:min(24vh,150px);max-width:60vw;border-radius:16px;transform:scaleX(-1);background:#1c1c1e}
+.links{display:flex;flex-wrap:wrap;gap:0 14px;margin-left:-6px}#leave{color:light-dark(#c9252d,#ff6961)}
 #msg,#note{background:light-dark(#fff3d6,#3a2f10);border-radius:16px;padding:14px 16px;font-size:16px}
 .hero{display:grid;justify-items:center;text-align:center;gap:10px;padding:22px 0 8px}.hero img{width:104px;height:104px;border-radius:25px;box-shadow:0 14px 34px #0071e340}.hero h1{font-size:44px;line-height:1.05}.hero p{font-size:20px;color:var(--soft)}
 #how{display:grid;gap:8px;text-align:center}#how svg{width:min(100%,280px);margin:auto}
@@ -69,6 +72,7 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
 #cam{width:72px;height:96px;object-fit:cover;border-radius:16px;background:#1c1c1e;transform:scaleX(-1)}
 #depth{height:8px;border-radius:4px;background:#242426;overflow:hidden}#depth b{display:block;height:100%;width:0;border-radius:4px;background:#fff}
 #live .row>button{background:#242426;border-radius:999px;min-height:54px}#live .sq{width:54px}#live .row>.end{background:#fff;color:#000;flex:1;font-weight:600}
+@media(orientation:landscape) and (max-height:520px){#live main{max-width:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:8px 24px;padding-block:12px}#live main>.dial{grid-row:1/4;width:min(84vh,44vw);align-self:center}#live main>.row{grid-column:2;grid-row:1;min-height:0!important}#pose{height:36vh}#live #hint{grid-column:2;align-self:center;min-height:0}#live main>div:last-child{grid-column:2}#l-num{font-size:34vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -100,12 +104,14 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
   <section id="today" class="card" hidden>
     <div class="dial"><svg class="ring" id="r-day" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke-width="13"/><circle class="v" cx="60" cy="60" r="52" stroke-width="13" pathLength="100"/></svg><div><span class="num" id="reps">0</span><span id="goal"></span></div></div>
     <p id="rest"></p>
+    <div class="seg" id="seg" role="radiogroup" aria-label="Wo steht das iPhone?"><label><input type="radio" name="view" value="cam" id="v-cam" checked>Unter dem Gesicht</label><label><input type="radio" name="view" value="side" id="v-side">Seitlich, mit Haltung</label></div>
+    <p class="soft" id="side-how" style="text-align:center" hidden>Stell das iPhone quer auf den Boden, etwa 2 bis 3 Meter neben dir. Dein ganzer Körper muss im Bild sein. Du hörst einen Hinweis, wenn die Hüfte durchhängt.</p>
     <div id="how" hidden>
       <svg viewBox="30 30 340 150" role="img" aria-label="Person im Liegestütz, das iPhone liegt auf dem Boden unter dem Gesicht"><path d="M30 177H370" stroke="var(--fill)" stroke-width="3"/><path d="M74 172 48 92 102 92Z" fill="var(--ring)" opacity=".22"/><g fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="M126 88 232 112" stroke-width="34"/><path d="M232 112 292 138 348 166" stroke-width="22"/><path d="M126 90 132 132 124 168" stroke-width="15"/></g><ellipse cx="80" cy="72" rx="23" ry="26" transform="rotate(-62 80 72)" fill="var(--ink)"/><rect x="54" y="168" width="40" height="7" rx="3" fill="var(--ring)"/></svg>
       <p class="soft">Leg das iPhone unter dein Gesicht. Die Kamera zählt mit.</p>
     </div>
     <p id="msg" role="status" hidden></p>
-    <div style="display:grid;gap:4px;justify-items:center"><button class="main" id="start">Mit Kamera starten</button><button class="ghost" id="tap">Per Antippen zählen</button><span id="load" class="soft"></span></div>
+    <div style="display:grid;gap:4px;justify-items:center"><button class="main" id="start">Mit Kamera starten</button><button class="ghost" id="tap">Per Antippen zählen</button><span id="load" class="soft"></span><button class="ghost" id="ask" style="font-size:15px" hidden>iPhone fragt jedes Mal nach der Kamera?</button><p class="soft" id="ask-how" hidden>Das iPhone merkt sich die Erlaubnis für Apps auf dem Home-Bildschirm nur bis zum Schließen. Dauerhaft geht es so: Einstellungen, Apps, Safari, Kamera, „Erlauben“. Das gilt dann für alle Webseiten, die du in Safari öffnest.</p></div>
     <div class="stats"><div><b class="n" id="s-streak"></b><span>Tage in Folge</span></div><div><b class="n" id="s-joker"></b><span>Joker übrig</span></div><div><b class="n" id="s-goal"></b><span>morgen</span></div></div>
   </section>
 
@@ -130,8 +136,9 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
     <button class="btn" id="push-on" hidden>Einschalten</button>
     <button class="btn" id="push-pin" hidden>Auf den Home-Bildschirm legen</button>
     <div id="push-set" hidden>
-      <label class="row"><span>Tagesziel schicken</span><input class="sw" type="checkbox" id="n-morning"></label>
-      <label class="row" id="n-time-row"><span>Uhrzeit</span><input type="time" id="n-time" value="08:00" required></label>
+      <div class="row"><span>Deine Uhrzeiten</span><button class="plain" id="t-add">Hinzufügen</button></div>
+      <div id="times"></div>
+      <p class="soft">Die erste am Tag nennt dein Tagesziel, jede weitere, wie viele noch fehlen.</p>
       <label class="row"><span>Zwischendurch erinnern</span><select id="n-every"><option value="0">Aus</option><option value="1">Jede Stunde</option><option value="2">Alle 2 Stunden</option><option value="3">Alle 3 Stunden</option><option value="4">Alle 4 Stunden</option></select></label>
       <label class="row"><span>4 Stunden vor Tagesende, 20 Uhr</span><input class="sw" type="checkbox" id="n-h4"></label>
       <label class="row"><span>2 Stunden vor Tagesende, 22 Uhr</span><input class="sw" type="checkbox" id="n-h2"></label>
@@ -153,7 +160,7 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
 
 <div id="live" hidden>
   <main>
-    <div class="row" style="justify-content:flex-end;min-height:96px"><video id="cam" playsinline muted></video></div>
+    <div class="row" style="justify-content:flex-end;min-height:96px"><canvas id="pose" hidden></canvas><video id="cam" playsinline muted></video></div>
     <div class="dial"><svg class="ring" id="r-live" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" stroke-width="8"/><circle class="v" cx="60" cy="60" r="54" stroke-width="8" pathLength="100"/></svg><div><div class="num" id="l-num" aria-live="polite">0</div><p id="l-goal"></p></div></div>
     <p id="hint"></p>
     <div style="display:grid;gap:18px"><div id="depth"><b></b></div>
@@ -163,6 +170,7 @@ label.row select{background:var(--fill);padding:0 12px;font-size:16px}
 
 <script src="config.js"></script>
 <script src="counter.js"></script>
+<script src="form.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), on = (i, f) => $(i).addEventListener("click", f);
@@ -254,7 +262,7 @@ function render() {
   $("goal").textContent = "von " + shown;
   $("rest").textContent = over ? (m.out ? "Das Spiel ist vorbei" : "Durchgehalten") : m.out ? "Du bist raus und schaust zu" : m.ok ? "Tagessoll geschafft" : `Noch ${g - m.r} bis zum Tagessoll`;
   $("s-streak").textContent = m.n; $("s-joker").textContent = m.out ? 0 : m.left; $("s-goal").textContent = k >= S.end ? "–" : g + 1;
-  $("how").hidden = !play || m.sum > 0;
+  $("how").hidden = !play || m.sum > 0 || view === "side"; $("seg").hidden = !play; $("side-how").hidden = !play || view !== "side"; $("ask").hidden = !(ios && app);
   $("start").parentElement.hidden = !play;
   $("start").textContent = m.r ? "Weiter mit Kamera" : "Mit Kamera starten";
   $("d-minus").closest(".row").parentElement.hidden = !play;
@@ -355,8 +363,7 @@ function pushView() {
 const sendSub = () => { const j = sub.toJSON(); return rpc("push_on", { token, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }); };
 async function loadPrefs() {
   const n = await rpc("notify", { token }); if (!n) return;
-  $("n-morning").checked = n.morning != null; $("n-time-row").hidden = n.morning == null;
-  if (n.morning != null) $("n-time").value = `${String(n.morning / 60 | 0).padStart(2, "0")}:${String(n.morning % 60).padStart(2, "0")}`;
+  times = n.times; drawTimes();
   $("n-every").value = n.every; $("n-h4").checked = n.h4; $("n-h2").checked = n.h2; $("n-friends").checked = n.friends; prefs = true;
 }
 async function pushInit() {
@@ -382,12 +389,21 @@ on("push-on", async () => {
 });
 on("push-off", async () => { try { await rpc("push_off", { token, endpoint: sub.endpoint }); await sub.unsubscribe(); sub = null; nmsg(""); } catch { nmsg("Keine Verbindung."); } pushView(); });
 on("push-test", async () => { try { await rpc("push_test", { token }); nmsg("Unterwegs. Sie kommt in wenigen Sekunden."); } catch (e) { nmsg(e.server ? e.message : "Keine Verbindung."); } });
-for (const i of ["n-morning", "n-time", "n-every", "n-h4", "n-h2", "n-friends"]) $(i).addEventListener("change", async () => {
-  if (!prefs || !$("n-time").value) return;
-  const [h, m] = $("n-time").value.split(":"), on = $("n-morning").checked; $("n-time-row").hidden = !on;
-  const a = { token, morning: on ? h * 60 + +m : null, every: +$("n-every").value, h4: $("n-h4").checked, h2: $("n-h2").checked, friends: $("n-friends").checked };
-  try { await rpc("notify_set", a); nmsg("Gespeichert."); } catch { nmsg("Nicht gespeichert, keine Verbindung."); }
-});
+let times = [];
+const hm = m => `${String(m / 60 | 0).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function drawTimes() {
+  $("times").innerHTML = times.map((m, i) => `<span><input type="time" id="t-${i}" data-i="${i}" value="${hm(m)}" aria-label="Uhrzeit ${i + 1}" required><button data-x="${i}" aria-label="${hm(m)} entfernen">×</button></span>`).join("") || '<span class="soft" style="background:none">Keine</span>';
+  $("t-add").hidden = times.length >= 24;
+}
+async function savePrefs() {
+  if (!prefs) return;
+  try { await rpc("notify_set", { token, times, every: +$("n-every").value, h4: $("n-h4").checked, h2: $("n-h2").checked, friends: $("n-friends").checked }); nmsg("Gespeichert."); } catch { nmsg("Nicht gespeichert, keine Verbindung."); }
+}
+const setTimes = l => { times = [...new Set(l)].sort((a, b) => a - b); drawTimes(); return savePrefs(); };
+on("t-add", () => { let m = [480, 720, 1080, 1260].find(x => !times.includes(x)) ?? 540; while (times.includes(m)) m += 30; setTimes([...times, m % 1440]); });
+$("times").addEventListener("click", e => { const i = e.target.dataset?.x; if (i != null) setTimes(times.filter((_, n) => n !== +i)); });
+$("times").addEventListener("focusout", e => { const i = e.target.dataset?.i; if (i == null) return; if (!e.target.value) return drawTimes(); const [h, m] = e.target.value.split(":"), v = h * 60 + +m; if (v !== times[i]) setTimes(times.map((x, n) => n === +i ? v : x)); });
+for (const i of ["n-every", "n-h4", "n-h2", "n-friends"]) $(i).addEventListener("change", savePrefs);
 let sure = 0;
 on("leave", async () => {
   if (Date.now() - sure > 6000) { sure = Date.now(); return pmsg("Das löscht dein Profil und alle deine Ergebnisse. Tippe zum Bestätigen noch einmal auf „Gruppe verlassen“."); }
@@ -422,6 +438,22 @@ const loading = (async () => {
   $("load").textContent = "Kamera-Erkennung bereit";
 })().catch(e => { console.error("Erkennung:", e); $("load").textContent = "Erkennung nicht geladen"; });
 
+/* Körpererkennung für die seitliche Ansicht, wird erst bei Bedarf geladen */
+let poser = null, posing = null;
+const loadPose = () => posing ??= (async () => {
+  await loading;                                // nacheinander, beide teilen sich dieselbe große Datei
+  $("load").textContent = "Haltungs-Erkennung lädt";
+  const at = f => new URL(f, document.baseURI).href, { PoseLandmarker } = await import(at("vision_bundle.mjs"));
+  const model = new Uint8Array(await (await plainFetch(at("pose.task"))).arrayBuffer());
+  poser = await PoseLandmarker.createFromOptions({ wasmLoaderPath: at("vision_wasm_internal.js"), wasmBinaryPath: at(wasm) },
+    { baseOptions: { modelAssetBuffer: model, delegate: "CPU" }, runningMode: "VIDEO", numPoses: 1 });
+  $("load").textContent = "Haltungs-Erkennung bereit";
+})().catch(e => { console.error("Haltung:", e); posing = null; $("load").textContent = "Haltungs-Erkennung nicht geladen"; });
+let view = mem.get("view") === "side" ? "side" : "cam";
+function pickView() { $("v-" + view).checked = true; $("side-how").hidden = view !== "side"; if (S) render(); if (view === "side") loadPose(); }
+$("seg").addEventListener("change", e => { view = e.target.value; mem.set("view", view); pickView(); });
+on("ask", () => { $("ask-how").hidden = !$("ask-how").hidden; });
+
 /* ---------- Training ---------- */
 let run = null, audio = null, lock = null;
 function beep(f, at = 0, len = .09) {
@@ -443,11 +475,12 @@ function add(n) {
   setReps(r + n); show();
   if (n > 0) { const e = $("l-num"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); beep(880); if (r < g && r + n >= g) [660, 880, 1320].forEach((f, i) => beep(f, .15 + i * .14, .3)); }
 }
+const SIDE = "Geh seitlich zur Kamera in die Liegestützposition, dein ganzer Körper im Bild.";
 function open(mode, stream) {
-  run = { k: key(), mode, stream, c: new RepCounter(), last: 0 };
+  run = { k: key(), mode, stream, c: mode === "side" ? new FormCounter() : new RepCounter(), last: 0, sum: { ok: 0, sag: 0, pike: 0 }, said: -1e9 };
   $("home").hidden = true; $("live").hidden = false;
-  $("cam").hidden = $("depth").hidden = mode === "tap";
-  hint(mode === "tap" ? "Leg das iPhone unter dich und tippe unten mit Nase oder Kinn auf den Bildschirm." : "Leg das iPhone unter dein Gesicht und halte kurz still, Arme gestreckt.");
+  $("depth").hidden = mode === "tap"; $("cam").hidden = mode === "tap"; $("cam").style.cssText = mode === "side" ? "position:absolute;width:1px;height:1px;opacity:0" : ""; $("pose").hidden = mode !== "side";
+  hint(mode === "tap" ? "Leg das iPhone unter dich und tippe unten mit Nase oder Kinn auf den Bildschirm." : mode === "side" ? SIDE : "Leg das iPhone unter dein Gesicht und halte kurz still, Arme gestreckt.");
   show();
   navigator.wakeLock?.request("screen").then(l => run ? lock = l : l.release()).catch(() => {});
 }
@@ -456,6 +489,11 @@ function close() {
   run.stream?.getTracks().forEach(t => t.stop()); $("cam").srcObject = null;
   lock?.release().catch(() => {}); lock = null;
   flush();
+  if (run.mode === "side") {
+    const { ok, sag, pike } = run.sum, n = ok + sag + pike;
+    if (n) say(`${n} erkannt, ${ok} davon sauber.${sag ? ` ${sag}-mal hing die Hüfte durch.` : ""}${pike ? ` ${pike}-mal war der Po zu hoch.` : ""}`);
+    speechSynthesis?.cancel();
+  }
   run = null; $("live").hidden = true; $("home").hidden = false; render();
 }
 function sound() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} }
@@ -467,14 +505,14 @@ on("start", async () => {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    await loading;
-    if (!detector) throw Object.assign(new Error, { name: "NoDetector" });
+    const mode = view; await (mode === "side" ? loadPose() : loading);
+    if (mode === "side" ? !poser : !detector) throw Object.assign(new Error, { name: "NoDetector" });
     const v = $("cam"); v.srcObject = stream; await v.play();
-    open("cam", stream); requestAnimationFrame(tick);
+    open(mode, stream); requestAnimationFrame(mode === "side" ? tickSide : tick);
     stream.getVideoTracks()[0].addEventListener("ended", close);
   } catch (e) {
     stream?.getTracks().forEach(t => t.stop());
-    say(e.name === "NoDetector" ? "Die Gesichtserkennung ließ sich nicht laden. Lade die Seite neu oder zähle per Antippen."
+    say(e.name === "NoDetector" ? "Die Erkennung ließ sich nicht laden. Lade die Seite neu oder zähle per Antippen."
       : e.name === "NotFoundError" ? "Hier wurde keine Kamera gefunden. Zähle per Antippen."
       : "Kein Kamerazugriff. Erlaube die Kamera für diese Seite oder zähle per Antippen.");
   }
@@ -501,6 +539,37 @@ function tick(t) {
   else if (c.state === "up" && w == null && t - c.seen > 2500) hint("Ich sehe dein Gesicht nicht");
   $("depth").firstElementChild.style.width = c.depth * 100 + "%";
 }
+/* Seitliche Ansicht */
+function tell(t, text, spoken) {              // Hinweis zeigen und höchstens alle 4 Sekunden ansagen
+  hint(text); if (t - run.said < 4000) return; run.said = t;
+  if (soundOn && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(spoken); u.lang = "de-DE"; speechSynthesis.speak(u); }
+}
+function tickSide(t) {
+  if (!run || run.mode !== "side") return;
+  requestAnimationFrame(tickSide);
+  const v = $("cam"), out = $("pose");
+  if (t - run.last < 60 || v.readyState < 2) return;
+  run.last = t;
+  const s = 480 / Math.max(v.videoWidth, v.videoHeight);
+  cv.width = v.videoWidth * s; cv.height = v.videoHeight * s; cx.drawImage(v, 0, 0, cv.width, cv.height);
+  const p = poser.detectForVideo(cv, t).landmarks[0] || null, c = run.c, ev = c.push(t, p, cv.width, cv.height);
+  const bad = c.state !== "calib" && (c.h > c.sag ? "sag" : c.h < -c.pike ? "pike" : "");
+  if (out.width !== cv.width || out.height !== cv.height) { out.width = cv.width; out.height = cv.height; }
+  const o = out.getContext("2d"); o.drawImage(cv, 0, 0);
+  if (p) {
+    const left = (p[11].visibility ?? 1) >= (p[12].visibility ?? 1), line = ix => { o.beginPath(); ix.forEach((i, n) => o[n ? "lineTo" : "moveTo"](p[i].x * cv.width, p[i].y * cv.height)); o.stroke(); };
+    o.lineWidth = 7; o.lineCap = o.lineJoin = "round"; o.strokeStyle = bad ? "#ff9f0a" : "#32d15d"; line(left ? [11, 23, 25, 27] : [12, 24, 26, 28]);
+    o.strokeStyle = "#fff"; line(left ? [11, 13, 15] : [12, 14, 16]);
+  }
+  if (ev === "ready") { beep(520, 0, .2); hint("Los geht's"); }
+  else if (ev === "rep") { run.sum[c.last]++; add(1); if (c.last === "ok") hint("Sauber"); }
+  else if (ev === "short") tell(t, "Nicht tief genug, zählt nicht", "Tiefer");
+  if (bad === "sag") { run.badAt ??= t; if (t - run.badAt > 500) tell(t, "Hüfte höher, Bauch anspannen", "Hüfte höher"); }
+  else if (bad === "pike") { run.badAt ??= t; if (t - run.badAt > 500) tell(t, "Po tiefer, Körper gerade", "Po tiefer"); }
+  else run.badAt = null;
+  if (c.state === "calib") hint(p ? SIDE : "Ich sehe dich noch nicht ganz");
+  $("depth").firstElementChild.style.width = c.depth * 100 + "%";
+}
 on("l-end", close);
 on("l-minus", () => add(-1)); on("l-plus", () => add(1));
 let tapAt = -1e9;
@@ -511,6 +580,7 @@ $("live").addEventListener("pointerdown", e => {
 document.addEventListener("visibilitychange", () => { if (document.hidden) close(); else sync(); });
 
 
+pickView();
 setInterval(() => { if (!document.hidden && !run) sync(); }, 30000);
 addEventListener("online", sync);
 (async () => {
